@@ -256,39 +256,42 @@ EmpraData_recoded <- EmpraData_clean %>% select(order(colnames(.))) %>%
                                             Beziehung_dich = case_when(SD_Beziehung %in% c(1, 4, 5, 6) ~ 1, #1 = keine Partnerschaft
                                               SD_Beziehung %in% c(2, 3) ~ 2)) #2 = feste Partnerschaft
 
-#optionaler Schritt der noch Ergänzungen bedarf - kann übersprungen werden                                                                   
-#############################################################################
+interim_data <- EmpraData_recoded %>% select(Gesamtlatenz_mK) %>% filter(!is.na(Gesamtlatenz_mK)) %>% filter(is.na(as.numeric(Gesamtlatenz_mK)))     
+
 
 EmpraData_recoded <- EmpraData_recoded %>% mutate(retr_Problemlatenz_mK = iconv(retr_Problemlatenz_mK, to = "ASCII//TRANSLIT", sub = ""),
                                                   retr_Wahrnehmungslatenz_mK = iconv(retr_Wahrnehmungslatenz_mK, to = "ASCII//TRANSLIT", sub = "")
-                                     ) %>% mutate(Problemlatenz_oK = 
+                                    ) %>% mutate(Problemlatenz_oK = 
                                             recode(Problemlatenz_oK, #hier können nicht numerische Angaben aus der Problemlatenz umcodiert werden (ggfs. ergänzen)
-                                                   "/" = NA_real_,
+                                                   "/"   = NA_real_,
                                                    "1,2" = 1,
                                                    "Nie" = NA_real_,
+                                                   "Keine Ahnung" = NA_real_,
+                                                   "auch ungefaehr 20 aber echt schwer zu sagen weil es sehr langsam war" = 20,
+                                                   "trifft nicht zu" = NA_real_,
+                                                   "-" = NA_real_,
                                                    .default   = as.numeric(Problemlatenz_oK))
-             
+                                            
+                                    ) %>% mutate(retr_Problemlatenz_mK = 
+                                            recode(retr_Problemlatenz_mK, #hier können nicht numerische Angaben aus der Problemlatenz umcodiert werden (ggfs. ergänzen)
+                                                   "30-40"    = 35,
+                                                   "0,5"      = 0.5,
+                                                   "zu viele" = NA_real_,
+                                                   "K.a."     = NA_real_,
+                                                   "2Jahre" = 104,
+                                                   .default   = as.numeric(retr_Problemlatenz_mK))
+                                    
                                     ) %>% mutate(Wahrnehmungslatenz_oK = 
                                             recode(Wahrnehmungslatenz_oK, #hier können nicht numerische Angaben aus der Wahrnehmungslatenz umcodiert werden (ggfs. ergänzen)
                                                   "3-4" = 3.5,
                                                   "2-3" = 2.5,
-                                                  .default   = as.numeric(Wahrnehmungslatenz_oK))
-             
-                                    ) %>% mutate(Öffnungslatenz_oK = 
-                                            recode(Öffnungslatenz_oK, #hier können nicht numerische Angaben aus der Öffnungslatenz umcodiert werden (ggfs. ergänzen)
+                                                  "Keine Ahnung" = NA_real_,
+                                                  "ungefaehr so 20 aber schwer zu sagen" = 20,
                                                   "/" = NA_real_,
-                                                  "1,4" = 1,
-                                                  .default   = as.numeric(Öffnungslatenz_oK))
-             
-                                    ) %>% mutate(retr_Problemlatenz_mK = 
-                                            recode(retr_Problemlatenz_mK, #hier können nicht numerische Angaben aus der Problemlatenz umcodiert werden (ggfs. ergänzen)
-                                                  "30-40"    = 35,
-                                                  "0,5"      = 0.5,
-                                                  "zu viele" = NA_real_,
-                                                  "K.a."     = NA_real_,
-                                                  .default   = as.numeric(retr_Problemlatenz_mK))
-             
-                                    ) %>% mutate(retr_Wahrnemungslatenz_mK =
+                                                  "trifft nicht zu" = NA_real_,
+                                                  .default   = as.numeric(Wahrnehmungslatenz_oK))
+                                            
+                                    ) %>% mutate(retr_Wahrnehmungslatenz_mK =
                                             recode(retr_Wahrnehmungslatenz_mK, #hier können nicht numerische Angaben aus der Wahrnehmungslatenz umcodiert werden (ggfs. ergänzen)
                                                   "hnlich frh" = NA_real_,
                                                   "1,5" = 1.5,
@@ -300,10 +303,33 @@ EmpraData_recoded <- EmpraData_recoded %>% mutate(retr_Problemlatenz_mK = iconv(
                                                   "Keine Ahnung" = NA_real_,
                                                   "Nein" = NA_real_,
                                                   .default = as.numeric(retr_Wahrnehmungslatenz_mK))
+                                            
+                                    ) %>% mutate(Öffnungslatenz_oK = 
+                                            recode(Öffnungslatenz_oK, #hier können nicht numerische Angaben aus der Öffnungslatenz umcodiert werden (ggfs. ergänzen)
+                                                  "/" = NA_real_,
+                                                  "1,4" = 1.5,
+                                                  .default   = as.numeric(Öffnungslatenz_oK))
+                                            
+                                    #) %>% mutate(retr_Öffnungslatenz_mK = #alle Datenpunkte sind numerisch
+                                            #recode(retr_Öffnungslatenz_mK,
+                                                   #))
              
+                                    ) %>% mutate(retr_Erkenntnislatenz_mK =
+                                            recode(retr_Erkenntnislatenz_mK,
+                                                   "1,5" = 1.5,
+                                                   "204 nach meinem ersten Kontakt" = 204,
+                                                   "-" = NA_real_,
+                                                   "kommt leider drauf an" = NA_real_,
+                                                   "0,5" = 0.5,
+                                                   .default = as.numeric(retr_Erkenntnislatenz_mK))
+                                    
                                   ) %>% mutate(Gesamtlatenz =
                                           recode(Gesamtlatenz_mK, #hier können nicht numerische Angaben aus der Gesamtlatenz umcodiert werden (ggfs. ergänzen)
                                                  "viele" = NA_real_,
+                                                 "417 (8 Jahre)" = 417,
+                                                 ">20" = 21,
+                                                 "6 Monate" = 26,
+                                                 "990,7 (seit ~12)" = 990, #rekonstruiert, dass es ca. 20 Jahre sein sollen durch weitere offene Angaben & Alter (990 = 19 Jahre)
                                                  "5 Jahre" = 260,
                                                  "40-50" = 45,
                                                  "260 (5 Jahre)" = 260,
@@ -325,9 +351,6 @@ EmpraData_recoded <- EmpraData_recoded %>% mutate(retr_Problemlatenz_mK = iconv(
                                 ) %>% select(-Problemlatenz_mK, -Problemlatenz_oK, -Wahrnehmungslatenz_mK, -Wahrnehmungslatenz_oK, 
                                              -Öffnungslatenz_mK, -Öffnungslatenz_oK, -retr_Problemlatenz_mK, -retr_Wahrnemungslatenz_mK,
                                              -retr_Öffnungslatenz_mK, -retr_Erkenntnislatenz_mK, -Gesamtlatenz_mK)                                         
-
-#############################################################################
-#Hier geht es regulär weiter
 
 EmpraData_extended <- EmpraData_recoded %>% mutate(
                                                 PHQ2_Sum = rowSums(select(., PHQ2_01:PHQ2_02), na.rm = TRUE),
