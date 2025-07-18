@@ -256,10 +256,10 @@ EmpraData_recoded <- EmpraData_clean %>% select(order(colnames(.))) %>%
                                             Beziehung_dich = case_when(SD_Beziehung %in% c(1, 4, 5, 6) ~ 1, #1 = keine Partnerschaft
                                               SD_Beziehung %in% c(2, 3) ~ 2)) #2 = feste Partnerschaft
 
-interim_data <- EmpraData_recoded %>% select(Gesamtlatenz_mK) %>% filter(!is.na(Gesamtlatenz_mK)) %>% filter(is.na(as.numeric(Gesamtlatenz_mK)))     
+#interim_data <- EmpraData_recoded %>% select(Gesamtlatenz_mK) %>% filter(!is.na(Gesamtlatenz_mK)) %>% filter(is.na(as.numeric(Gesamtlatenz_mK)))     
 
 
-EmpraData_recoded <- EmpraData_recoded %>% mutate(retr_Problemlatenz_mK = iconv(retr_Problemlatenz_mK, to = "ASCII//TRANSLIT", sub = ""),
+EmpraData_typed <- EmpraData_recoded %>% mutate(retr_Problemlatenz_mK = iconv(retr_Problemlatenz_mK, to = "ASCII//TRANSLIT", sub = ""),
                                                   retr_Wahrnehmungslatenz_mK = iconv(retr_Wahrnehmungslatenz_mK, to = "ASCII//TRANSLIT", sub = "")
                                     ) %>% mutate(Problemlatenz_oK = 
                                             recode(Problemlatenz_oK, #hier können nicht numerische Angaben aus der Problemlatenz umcodiert werden (ggfs. ergänzen)
@@ -340,7 +340,7 @@ EmpraData_recoded <- EmpraData_recoded %>% mutate(retr_Problemlatenz_mK = iconv(
                                                  .default = as.numeric(Gesamtlatenz_mK))
              
                                 ) %>% mutate(Problemlatenz_mK = Gesamtlatenz - retr_Problemlatenz_mK,
-                                             Wahrnehmungslatenz_mK = Gesamtlatenz - retr_Wahrnemungslatenz_mK,
+                                             Wahrnehmungslatenz_mK = Gesamtlatenz - retr_Wahrnehmungslatenz_mK,
                                              Öffnungslatenz_mK = Gesamtlatenz - retr_Öffnungslatenz_mK,
                                              Erkenntnislatenz = Gesamtlatenz - retr_Erkenntnislatenz_mK
              
@@ -349,10 +349,10 @@ EmpraData_recoded <- EmpraData_recoded %>% mutate(retr_Problemlatenz_mK = iconv(
                                              Öffnungslatenz = coalesce(Öffnungslatenz_mK, Öffnungslatenz_oK)
              
                                 ) %>% select(-Problemlatenz_mK, -Problemlatenz_oK, -Wahrnehmungslatenz_mK, -Wahrnehmungslatenz_oK, 
-                                             -Öffnungslatenz_mK, -Öffnungslatenz_oK, -retr_Problemlatenz_mK, -retr_Wahrnemungslatenz_mK,
+                                             -Öffnungslatenz_mK, -Öffnungslatenz_oK, -retr_Problemlatenz_mK, -retr_Wahrnehmungslatenz_mK,
                                              -retr_Öffnungslatenz_mK, -retr_Erkenntnislatenz_mK, -Gesamtlatenz_mK)                                         
 
-EmpraData_extended <- EmpraData_recoded %>% mutate(
+EmpraData_extended <- EmpraData_typed %>% mutate(
                                                 PHQ2_Sum = rowSums(select(., PHQ2_01:PHQ2_02), na.rm = TRUE),
                                                 MHSAS_MW = rowMeans(select(., MHSAS_01:MHSAS_09), na.rm = TRUE),
                                                 SCS_MW = rowMeans(select(., SCS_01:SCS_20), na.rm = TRUE),
@@ -363,8 +363,8 @@ EmpraData_extended <- EmpraData_recoded %>% mutate(
                                                 NAs = rowSums(is.na(select(., SD_Alter, SD_Berufsfeld, SD_Beziehung, SD_Bildung, SD_Kinder, SD_Tätigkeit, SD_Wohnsituation, PHQ2_01, PHQ2_02, 
                                                                               MHSAS_01:MHSAS_09, SCS_01:SCS_20, DepSter_Lit_01:DepSter_Mis_08, HLS_01:HLS_16, CMNI_01:CMNI_30,
                                                                               psychHilfe, Diagnose, Hürden_Anzahl, Umfeld_Erkrankte:Umfeld_Vorurteile_Therapie, VergleichAndere,
-                                                                              ProzEinschränkung))))
+                                                                              ProzEinschränkung, Wahrnehmungslatenz, Problemlatenz))))
 
-EmpraData_reduced <- EmpraData_extended %>% filter(NAs < 11) #Wir haben 104 Variablen in die Berechnung der NAs einbezogen (Variablen, die durch alle bearbeitet wurden und bei denen NAs nicht systembedingt erklärbar sind). Personen mit mehr als 10% fehlenden Werten schließen wir zur Sicherungd er Datenqualität aus.
+EmpraData_reduced <- EmpraData_extended %>% filter(NAs < 11) #Wir haben 106 Variablen in die Berechnung der NAs einbezogen (Variablen, die durch alle bearbeitet wurden und bei denen NAs nicht systembedingt erklärbar sind). Personen mit mehr als 10% fehlenden Werten schließen wir zur Sicherungd er Datenqualität aus.
 
 write_csv(EmpraData_reduced, "Empra25Data.csv")
