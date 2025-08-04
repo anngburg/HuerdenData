@@ -4,3 +4,7 @@
 .Ruserdata
 Empra25Data.csv
 data_EmpraHuerden25.csv
+Datenaufbereitung_EmpraR.R
+Datenaufbereitung_copy.R
+DeskriptiveDaten.R
+Auswertung_EmpraR.R
