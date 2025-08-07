@@ -3,6 +3,7 @@ library(forcats)
 library(tidyverse)
 library(psych)
 library(summarytools)
+library(apaTables)
 
 EmpraData <- read_csv("Empra25Data.csv")
 
@@ -374,6 +375,9 @@ plot_Hürden_CMNI <- ggplot(data = EmpraData_SD, aes(x = CMNI_MW, y = Hürden_An
 
 print(plot_Hürden_CMNI)
 
+
+
+
 #Histogramme für Normalverteilung
 
 plot_MHSAS <- ggplot(data = EmpraData_SD, aes(x = MHSAS_MW))+
@@ -397,51 +401,51 @@ plot_CMNI_MW <- ggplot(data = EmpraData_SD, aes(x = CMNI_MW))+
 print(plot_CMNI_MW)
 
 
-Rel_all_MHSAS <- psych::alpha(EmpraData_SD[, c("MHSAS_01", "MHSAS_02", "MHSAS_03", "MHSAS_04", "MHSAS_05", "MHSAS_06", "MHSAS_07", "MHSAS_08", "MHSAS_09")])
+Rel_all_MHSAS <- psych::alpha(EmpraData[, c("MHSAS_01", "MHSAS_02", "MHSAS_03", "MHSAS_04", "MHSAS_05", "MHSAS_06", "MHSAS_07", "MHSAS_08", "MHSAS_09")])
 Rel_MHSAS <- Rel_all_MHSAS$total$raw_alpha
 print(Rel_MHSAS)
 
-Rel_all_DepSter <- psych::alpha(EmpraData_SD[, c("DepSter_Lit_01", "DepSter_Lit_02", "DepSter_Lit_03", "DepSter_Lit_04", "DepSter_Lit_05", "DepSter_Mis_01", "DepSter_Mis_02", "DepSter_Mis_03", 
-                                                 "DepSter_Mis_04", "DepSter_Mis_05", "DepSter_Mis_06", "DepSter_Mis_07", "DepSter_Mis_08")])
-Rel_DepSter <- Rel_all_DepSter$total$raw_alpha
-print(Rel_DepSter)
+Rel_all_DepSter_Lit <- psych::alpha(EmpraData[, c("DepSter_Lit_01", "DepSter_Lit_02", "DepSter_Lit_03", "DepSter_Lit_04", "DepSter_Lit_05")])
+Rel_DepSter_Lit <- Rel_all_DepSter_Lit$total$raw_alpha
+print(Rel_DepSter_Lit)
 
-Rel_all_SCS <- psych::alpha(EmpraData_SD[, c("SCS_01", "SCS_02", "SCS_03", "SCS_04", "SCS_05", "SCS_06", "SCS_07", "SCS_08", "SCS_09", "SCS_10",
+Rel_all_DepSter_Mis <- psych::alpha(EmpraData[, c("DepSter_Mis_01", "DepSter_Mis_02", "DepSter_Mis_03", 
+                                              "DepSter_Mis_04", "DepSter_Mis_05", "DepSter_Mis_06", "DepSter_Mis_07", "DepSter_Mis_08")])
+Rel_DepSter_Mis <- Rel_all_DepSter_Mis$total$raw_alpha
+print(Rel_DepSter_Mis)
+
+Rel_all_SCS <- psych::alpha(EmpraData[, c("SCS_01", "SCS_02", "SCS_03", "SCS_04", "SCS_05", "SCS_06", "SCS_07", "SCS_08", "SCS_09", "SCS_10",
                                              "SCS_11", "SCS_12", "SCS_13", "SCS_14", "SCS_15", "SCS_16", "SCS_17", "SCS_18", "SCS_19", "SCS_20")])
 Rel_SCS <- Rel_all_SCS$total$raw_alpha
 print(Rel_SCS)
 
-Rel_all_HLS <- psych::alpha(EmpraData_SD[, c("HLS_01", "HLS_02", "HLS_03", "HLS_04", "HLS_05", "HLS_06", "HLS_07", "HLS_08",
+Rel_all_HLS <- psych::alpha(EmpraData[, c("HLS_01", "HLS_02", "HLS_03", "HLS_04", "HLS_05", "HLS_06", "HLS_07", "HLS_08",
                                              "HLS_09", "HLS_10", "HLS_11", "HLS_12", "HLS_13", "HLS_14", "HLS_15", "HLS_16")])
 Rel_HLS <- Rel_all_HLS$total$raw_alpha
 print(Rel_HLS)
 
-Rel_all_CMNI <- psych::alpha(EmpraData_SD[, c("CMNI_01", "CMNI_02", "CMNI_03", "CMNI_04", "CMNI_05", "CMNI_06", "CMNI_07", "CMNI_08", "CMNI_09", "CMNI_10",
+Rel_all_CMNI <- psych::alpha(EmpraData[, c("CMNI_01", "CMNI_02", "CMNI_03", "CMNI_04", "CMNI_05", "CMNI_06", "CMNI_07", "CMNI_08", "CMNI_09", "CMNI_10",
                                               "CMNI_11", "CMNI_12", "CMNI_13", "CMNI_14", "CMNI_15", "CMNI_16", "CMNI_17", "CMNI_18", "CMNI_19", "CMNI_20",
-                                              "CMNI_21", "CMNI_22", "CMNI_23", "CMNI_24", "CMNI_25", "CMNI_26", "CMNI_27", "CMNI_28", "CMNI_29", "CMNI_30")])
+                                              "CMNI_21", "CMNI_22", "CMNI_23", "CMNI_24", "CMNI_25", "CMNI_26", "CMNI_27", "CMNI_28", "CMNI_29", "CMNI_30")], check.keys = TRUE
+                             )
 Rel_CMNI <- Rel_all_CMNI$total$raw_alpha
 print(Rel_CMNI)
 
-print(mean(EmpraData_SD$MHSAS_MW))
-print(mean(EmpraData_SD$DepSter_MW))
-print(mean(EmpraData_SD$SCS_MW))
-print(mean(EmpraData_SD$HLS_Sum))
-print(mean(EmpraData_SD$CMNI_MW))
+descr(EmpraData$PHQ2_Sum)
+descr(EmpraData$MHSAS_MW)
+descr(EmpraData$DepSter_Lit_MW)
+descr(EmpraData$DepSter_Mis_MW)
+descr(EmpraData$SCS_MW)
+descr(EmpraData$HLS_Sum)
+descr(EmpraData$CMNI_MW)
+descr(EmpraData$ProzEinschränkung)
+descr(EmpraData$VergleichAndere)
 
-print(sd(EmpraData_SD$MHSAS_MW))
-print(sd(EmpraData_SD$DepSter_MW))
-print(sd(EmpraData_SD$SCS_MW))
-print(sd(EmpraData_SD$HLS_Sum))
-print(sd(EmpraData_SD$CMNI_MW))
+KonstrukteTabelle <- EmpraData %>% select(PHQ2_Sum, MHSAS_MW, DepSter_Lit_MW, DepSter_Mis_MW, SCS_MW, HLS_Sum, CMNI_MW, ProzEinschränkung, VergleichAndere)
+KonstrukteLatenz <- EmpraData %>% select(PHQ2_Sum, MHSAS_MW, DepSter_Lit_MW, DepSter_Mis_MW, SCS_MW, HLS_Sum, CMNI_MW, ProzEinschränkung, VergleichAndere, Wahrnehmungslatenz, Problemlatenz, Öffnungslatenz, Erkenntnislatenz, Gesamtlatenz)
 
-print(summary(EmpraData_SD$MHSAS_MW))
-print(summary(EmpraData_SD$DepSter_MW))
-print(summary(EmpraData_SD$SCS_MW))
-print(summary(EmpraData_SD$HLS_Sum))
-print(summary(EmpraData_SD$CMNI_MW))
-
-nonna <- sum(!is.na(EmpraData_SD$CMNI_MW))
-print(nonna)
+apa.cor.table(KonstrukteTabelle, filename="corrTabelle_Konstrukte.doc", show.conf.interval=F)
+apa.cor.table(KonstrukteLatenz, filename="corrTabelle_KonstrukteLatenz.doc", show.conf.interval=F)
 
 ###### Latenzen ######
 
