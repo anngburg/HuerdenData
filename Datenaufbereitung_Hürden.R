@@ -1,4 +1,5 @@
 library(tidyverse)
+library(xlsx)
 
 EmpraData <- read_csv("data_EmpraHuerden25_2025.csv")
 
@@ -258,7 +259,7 @@ EmpraData_recoded <- EmpraData_clean %>% select(order(colnames(.))) %>%
                                          across(CMNI_16:CMNI_18, ~ 7 - .), #Status umcodieren
                                          CMNI_26 = 7 - CMNI_26, #Ein Self Reliance Item umcodieren
          
-                                         ProzEinschränkung = ProzEinschränkung - 1, #von 1-11 auf 0-10 recodieren (quasi stellevrtretend für 0-100%)
+                                         ProzEinschränkung = (ProzEinschränkung - 1)*10, #von 1-11 auf 0-10 recodieren (quasi stellevrtretend für 0-100%)
          
                                          VergleichAndere = 9 - VergleichAndere, #recodieren sodass Hohe Ausprägung = Schlechter Zustand
                                          
@@ -423,3 +424,4 @@ EmpraData_reduced <- EmpraData_extended %>% filter(NAs < 11) #Wir haben 104 Vari
 
 write_csv(EmpraData_reduced, "Empra25Data.csv")
 
+write.xlsx(EmpraData_reduced, "Empra25Data.xlsx")
