@@ -16,10 +16,10 @@ EmpraData_SD <- EmpraData %>% mutate(
   psychHilfe = as.factor(psychHilfe),
   Diagnose = as.factor(Diagnose))
 
+
 a <- table(EmpraData_SD$SD_Tätigkeit)
 
-descr(EmpraData$Wahrnehmungslatenz
-      )
+descr(EmpraData$Wahrnehmungslatenz)
 
 #psychHilfe
 label_psychHilfe <- c("1" = "Ja, ich habe in der Vergangenheit eine solche Behandlung in Anspruch genommen.", "2" = "Ja, ich bin aktuell in einer solchen Behandlung.", "3" = "Ja, ich hatte ein Erst- bzw. Beratungsgespräch.",
@@ -441,8 +441,7 @@ print(summary(EmpraData_SD$HLS_Sum))
 print(summary(EmpraData_SD$CMNI_MW))
 
 nonna <- sum(!is.na(EmpraData_SD$CMNI_MW))
-print(nonna
-)
+print(nonna)
 
 ###### Latenzen ######
 
@@ -462,3 +461,4 @@ EmpraData %>% filter(Behandlungserfahrung_dich == 1) %>% descr(Gesamtlatenz)
 EmpraData %>% filter(Behandlungserfahrung_dich == 2) %>% descr(Wahrnehmungslatenz)
 EmpraData %>% filter(Behandlungserfahrung_dich == 2) %>% descr(Problemlatenz)
 EmpraData %>% filter(Behandlungserfahrung_dich == 2) %>% descr(Öffnungslatenz)
+

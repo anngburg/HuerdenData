@@ -403,7 +403,7 @@ EmpraData_recoded <- EmpraData_recoded %>% mutate(retr_Problemlatenz_mK = iconv(
             ) %>% mutate(Öffnungslatenz     = case_when(Case %in% c(293, 335, 388, 395, 428, 477, 489, 511, 546, 563, 620, 653, 680, 682, 695, 703, 739, 750, 834, 845, 865, 945, 1011) ~ NA_real_, TRUE ~ Öffnungslatenz)
             ) %>% mutate(Erkenntnislatenz   = case_when(Case %in% c(293, 335, 388, 395, 428, 489, 546, 563, 653, 680, 682, 695, 703, 750, 834, 865, 945, 1011) ~ NA_real_, TRUE ~ Erkenntnislatenz)
             ) %>% mutate(Gesamtlatenz       = case_when(Case %in% c(293, 335, 388, 428, 489, 546, 563, 653, 680, 682, 695, 703, 750, 834, 865, 945, 1011) ~ NA_real_, TRUE ~ Gesamtlatenz))
-            
+
 
 EmpraData_extended <- EmpraData_recoded %>% mutate(
                                             PHQ2_Sum = rowSums(select(., PHQ2_01:PHQ2_02), na.rm = TRUE),
@@ -418,8 +418,8 @@ EmpraData_extended <- EmpraData_recoded %>% mutate(
                                                                          psychHilfe, Diagnose, Hürden_Anzahl, Umfeld_Erkrankte:Umfeld_Vorurteile_Therapie, VergleichAndere,
                                                                          ProzEinschränkung))))
 
+
 EmpraData_reduced <- EmpraData_extended %>% filter(NAs < 11) #Wir haben 104 Variablen in die Berechnung der NAs einbezogen (Variablen, die durch alle bearbeitet wurden und bei d
 
 write_csv(EmpraData_reduced, "Empra25Data.csv")
-
 
