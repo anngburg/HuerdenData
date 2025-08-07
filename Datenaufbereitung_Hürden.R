@@ -396,7 +396,14 @@ EmpraData_recoded <- EmpraData_recoded %>% mutate(retr_Problemlatenz_mK = iconv(
                                            
             ) %>% select(-Problemlatenz_mK, -Problemlatenz_oK, -Wahrnehmungslatenz_mK, -Wahrnehmungslatenz_oK, 
                          -Öffnungslatenz_mK, -Öffnungslatenz_oK, -retr_Problemlatenz_mK, -retr_Wahrnehmungslatenz_mK,
-                         -retr_Öffnungslatenz_mK, -retr_Erkenntnislatenz_mK, -Gesamtlatenz_mK)
+                         -retr_Öffnungslatenz_mK, -retr_Erkenntnislatenz_mK, -Gesamtlatenz_mK
+            
+            ) %>% mutate(Wahrnehmungslatenz = case_when(Case %in% c(293, 335, 388, 411, 428, 454, 489, 493, 511, 546, 563, 609, 653, 680, 682, 695, 703, 750, 834, 865, 926, 945, 1011) ~ NA_real_, TRUE ~ Wahrnehmungslatenz)
+            ) %>% mutate(Problemlatenz      = case_when(Case %in% c(293, 335, 388, 395, 428, 441, 489, 511, 546, 563, 609, 653, 680, 684, 682, 695, 703, 713, 750, 834, 865, 926, 945, 1011) ~ NA_real_, TRUE ~ Problemlatenz)
+            ) %>% mutate(Öffnungslatenz     = case_when(Case %in% c(293, 335, 388, 395, 428, 477, 489, 511, 546, 563, 620, 653, 680, 682, 695, 703, 739, 750, 834, 845, 865, 945, 1011) ~ NA_real_, TRUE ~ Öffnungslatenz)
+            ) %>% mutate(Erkenntnislatenz   = case_when(Case %in% c(293, 335, 388, 395, 428, 489, 546, 563, 653, 680, 682, 695, 703, 750, 834, 865, 945, 1011) ~ NA_real_, TRUE ~ Erkenntnislatenz)
+            ) %>% mutate(Gesamtlatenz       = case_when(Case %in% c(293, 335, 388, 428, 489, 546, 563, 653, 680, 682, 695, 703, 750, 834, 865, 945, 1011) ~ NA_real_, TRUE ~ Gesamtlatenz))
+
 
 EmpraData_extended <- EmpraData_recoded %>% mutate(
                                             PHQ2_Sum = rowSums(select(., PHQ2_01:PHQ2_02), na.rm = TRUE),
@@ -411,6 +418,8 @@ EmpraData_extended <- EmpraData_recoded %>% mutate(
                                                                          psychHilfe, Diagnose, Hürden_Anzahl, Umfeld_Erkrankte:Umfeld_Vorurteile_Therapie, VergleichAndere,
                                                                          ProzEinschränkung))))
 
-EmpraData_reduced <- EmpraData_extended %>% filter(NAs < 11) #Wir haben 104 Variablen in die Berechnung der NAs einbezogen (Variablen, die durch alle bearbeitet wurden und bei denen NAs nicht systembedingt erklärbar sind). 
+
+EmpraData_reduced <- EmpraData_extended %>% filter(NAs < 11) #Wir haben 104 Variablen in die Berechnung der NAs einbezogen (Variablen, die durch alle bearbeitet wurden und bei d
 
 write_csv(EmpraData_reduced, "Empra25Data.csv")
+

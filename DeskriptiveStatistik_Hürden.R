@@ -2,8 +2,11 @@ install.packages("forcats")
 library(forcats)
 library(tidyverse)
 library(psych)
+library(summarytools)
 
-EmpraData_SD <- EmpraData_reduced %>% mutate(
+EmpraData <- read_csv("Empra25Data.csv")
+
+EmpraData_SD <- EmpraData %>% mutate(
   SD_Berufsfeld = as.factor(SD_Berufsfeld),
   SD_Beziehung = as.factor(SD_Beziehung),
   SD_Bildung = as.factor(SD_Bildung),
@@ -12,6 +15,11 @@ EmpraData_SD <- EmpraData_reduced %>% mutate(
   SD_Wohnsituation = as.factor(SD_Wohnsituation),
   psychHilfe = as.factor(psychHilfe),
   Diagnose = as.factor(Diagnose))
+
+
+a <- table(EmpraData_SD$SD_Tätigkeit)
+
+descr(EmpraData$Wahrnehmungslatenz)
 
 #psychHilfe
 label_psychHilfe <- c("1" = "Ja, ich habe in der Vergangenheit eine solche Behandlung in Anspruch genommen.", "2" = "Ja, ich bin aktuell in einer solchen Behandlung.", "3" = "Ja, ich hatte ein Erst- bzw. Beratungsgespräch.",
@@ -433,5 +441,24 @@ print(summary(EmpraData_SD$HLS_Sum))
 print(summary(EmpraData_SD$CMNI_MW))
 
 nonna <- sum(!is.na(EmpraData_SD$CMNI_MW))
-print(nonna
-)
+print(nonna)
+
+###### Latenzen ######
+
+#LatenzOnly %>% filter((Problemlatenz < Wahrnehmungslatenz) | (Öffnungslatenz < Wahrnehmungslatenz) | 
+                      #(Erkenntnislatenz < Wahrnehmungslatenz) | (Gesamtlatenz < Wahrnehmungslatenz))
+
+EmpraData %>% descr(Wahrnehmungslatenz)
+EmpraData %>% descr(Problemlatenz)
+EmpraData %>% descr(Öffnungslatenz)
+
+EmpraData %>% filter(Behandlungserfahrung_dich == 1) %>% descr(Wahrnehmungslatenz)
+EmpraData %>% filter(Behandlungserfahrung_dich == 1) %>% descr(Problemlatenz)
+EmpraData %>% filter(Behandlungserfahrung_dich == 1) %>% descr(Öffnungslatenz)
+EmpraData %>% filter(Behandlungserfahrung_dich == 1) %>% descr(Erkenntnislatenz)
+EmpraData %>% filter(Behandlungserfahrung_dich == 1) %>% descr(Gesamtlatenz)
+
+EmpraData %>% filter(Behandlungserfahrung_dich == 2) %>% descr(Wahrnehmungslatenz)
+EmpraData %>% filter(Behandlungserfahrung_dich == 2) %>% descr(Problemlatenz)
+EmpraData %>% filter(Behandlungserfahrung_dich == 2) %>% descr(Öffnungslatenz)
+
