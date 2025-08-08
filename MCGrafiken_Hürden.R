@@ -27,7 +27,7 @@ EmpraData_MC <- EmpraData %>% select(Case,
                                      Hürden_TradGeschlechterrolle) %>%
                               mutate(
                                      Hürden_Anzahl = ifelse(Hürden_Anzahl > 0, NA_real_, 2),
-                                     across(where(is.numeric), ~ . - 1)
+                                     across(where(is.numeric) & !any_of("Case"), ~ . - 1)
                         ) %>% rename(
     `Keine Hürden`                                                = Hürden_Anzahl,
     `Überzeugung, es allein zu schaffen`                          = Hürden_alleineSchaffen,
@@ -81,6 +81,10 @@ Reihenfolge <- c("Lange Wartezeiten für Therapieplätze",
 Reihenfolge <- rev(Reihenfolge)
 EmpraData_MC_long$Hürden <- factor(EmpraData_MC_long$Hürden, levels = Reihenfolge)
 
+Kontakt <- EmpraData %>% select(Case, Behandlungserfahrung_dich)
+
+EmpraData_MC_long_added <- left_join(EmpraData_MC_long, Kontakt, join_by(Case))
+
 HürdenPlotMC_abs <- ggplot(EmpraData_MC_long, aes(x = Hürden))+
   geom_bar(width = 0.8, color = "#a1d3ed", fill = "#a1d3ed")+
   geom_text(stat='count', aes(label=..count..), hjust = -0.5, size=8.5, color = "grey30")+
@@ -103,7 +107,28 @@ HürdenPlotMC_rel <- ggplot(EmpraData_MC_long, aes(x = Hürden))+
   theme(plot.title = element_text(size = 34, hjust = 0.5, color = "grey20", face = "bold"),
         axis.text.x = element_text(size = 30, color = "grey30"),
         axis.text.y = element_text(size = 30, color = "grey30"),
-        axis.title.x = element_text(size = 30, color = "grey30"))+
+        axis.title.x = element_text(size = 30, color = "grey30"),
+        legend.title =element_text(size = 28, color = "grey30", face = "bold"),
+          legend.key.spacing.y = unit(10, "pt"),
+          legend.text = element_text(size = 28, color = "grey30"))+
   labs(title = "Multiple Choice Abfrage der erlebten Hürden", x = "", y = "Absolute Häufigkeit")
 
 ggsave("HürdenPlotMC_rel.svg", HürdenPlotMC_rel, width = 35, height = 18)
+
+HürdenPlotMC_Kontakt <- ggplot(EmpraData_MC_long_added, aes(x = Hürden, fill = as.factor(Behandlungserfahrung_dich)))+
+  geom_bar(width = 0.8)+
+  #geom_text(stat='count', aes(label=paste0(round((..count.. / 178) * 100, 1), "%")), hjust = 1.1, size=8, color = "white")+
+  #geom_text(stat='count', aes(label=..count..), hjust = -0.25, size=9, color = "grey30")+
+  coord_flip()+
+  scale_fill_discrete(labels=c("1" = "Kontakt aufgenommen\nzu Hilfsangeboten", "2" = "keine Unterstützung\naufgesucht")) +
+  theme_minimal()+
+  theme(plot.title = element_text(size = 34, hjust = 0.5, color = "grey20", face = "bold"),
+        axis.text.x = element_text(size = 30, color = "grey30"),
+        axis.text.y = element_text(size = 30, color = "grey30"),
+        axis.title.x = element_text(size = 30, color = "grey30"),
+        legend.title =element_text(size = 30, color = "grey30", face = "bold"),
+        legend.key.spacing.y = unit(10, "pt"),
+        legend.text = element_text(size = 30, color = "grey30"))+
+  labs(title = "Multiple Choice Abfrage der erlebten Hürden", x = "", y = "Absolute Häufigkeit", fill = "Gruppenzugehörigkeit")
+
+ggsave("HürdenPlotMC_Kontakt.svg", HürdenPlotMC_Kontakt, width = 35, height = 18)
