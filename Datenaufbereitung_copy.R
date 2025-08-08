@@ -365,6 +365,6 @@ EmpraData_extended <- EmpraData_typed %>% mutate(
                                                                               psychHilfe, Diagnose, Hürden_Anzahl, Umfeld_Erkrankte:Umfeld_Vorurteile_Therapie, VergleichAndere,
                                                                               ProzEinschränkung, Wahrnehmungslatenz, Problemlatenz))))
 
-EmpraData_reduced <- EmpraData_extended %>% filter(NAs < 11) #Wir haben 106 Variablen in die Berechnung der NAs einbezogen (Variablen, die durch alle bearbeitet wurden und bei denen NAs nicht systembedingt erklärbar sind). Personen mit mehr als 10% fehlenden Werten schließen wir zur Sicherungd er Datenqualität aus.
+EmpraData_reduced <- EmpraData_extended %>% filter(NAs < 11) #Wir haben 106 Variablen in die Berechnung der NAs einbezogen (Variablen, die durch alle bearbeitet wurden und bei denen NAs nicht systembedingt erklärbar sind). Personen mit mehr als 10% fehlenden Werten schließen wir zur Sicherung der Datenqualität aus.
 
 write_csv(EmpraData_reduced, "Empra25Data.csv")
