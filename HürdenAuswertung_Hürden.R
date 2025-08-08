@@ -154,6 +154,43 @@ EmpraData_schwierigeHürden <- EmpraData_schwierigeHürden %>%
   mutate(across(-Anzahl, ~ . / Anzahl)) %>%
   ungroup() %>% select(-Anzahl)
 
+Deskriptionen_schwierigeHürden <- data.frame(
+  Statistic = character(),
+  Value = numeric(),
+  row.names = NULL)
+
+for (col_name in names(EmpraData_schwierigeHürden)) {
+  
+  # Calculate statistics
+  col_mean <- mean(EmpraData_schwierigeHürden[[col_name]], na.rm = TRUE)
+  col_sd <- sd(EmpraData_schwierigeHürden[[col_name]], na.rm = TRUE)
+  col_min <- min(EmpraData_schwierigeHürden[[col_name]], na.rm = TRUE)
+  col_max <- max(EmpraData_schwierigeHürden[[col_name]], na.rm = TRUE)
+  
+  # Append to summary dataframe
+  Deskriptionen_schwierigeHürden <- rbind(Deskriptionen_schwierigeHürden,
+                      data.frame(Statistic = paste(col_name, "Mean"), Value = col_mean),
+                      data.frame(Statistic = paste(col_name, "SD"), Value = col_sd),
+                      data.frame(Statistic = paste(col_name, "Min"), Value = col_min),
+                      data.frame(Statistic = paste(col_name, "Max"), Value = col_max))
+}
+
+MW_schwierigeHürden <- data.frame(
+  Statistic = character(),
+  Value = numeric(),
+  row.names = NULL)
+
+for (col_name in names(EmpraData_schwierigeHürden)) {
+  
+  # Calculate statistics
+  col_mean <- (mean(EmpraData_schwierigeHürden[[col_name]], na.rm = TRUE))*100
+  
+  # Append to summary dataframe
+  MW_schwierigeHürden <- rbind(MW_schwierigeHürden,
+                                          data.frame(Statistic = col_name, Value = col_mean))
+}
+
+
 EmpraData_schwierigeHürden_t <- as.data.frame(t(EmpraData_schwierigeHürden))
 EmpraData_schwierigeHürden_t$SUM <- rowSums(EmpraData_schwierigeHürden_t, na.rm = TRUE)
 
@@ -215,6 +252,21 @@ EmpraData_ZeitHürden <- EmpraData_ZeitHürden %>%
   mutate(across(-Anzahl, ~ . / Anzahl)) %>%
   ungroup() %>% select(-Anzahl)
 
+MW_ZeitHürden <- data.frame(
+  Statistic = character(),
+  Value = numeric(),
+  row.names = NULL)
+
+for (col_name in names(EmpraData_ZeitHürden)) {
+  
+  # Calculate statistics
+  col_mean <- (mean(EmpraData_ZeitHürden[[col_name]], na.rm = TRUE))*100
+  
+  # Append to summary dataframe
+  MW_ZeitHürden <- rbind(MW_ZeitHürden,
+                               data.frame(Statistic = col_name, Value = col_mean))
+}
+
 EmpraData_ZeitHürden_t <- as.data.frame(t(EmpraData_ZeitHürden))
 EmpraData_ZeitHürden_t$SUM <- rowSums(EmpraData_ZeitHürden_t, na.rm = TRUE)
 
@@ -225,6 +277,11 @@ EmpraData_Ranking <- left_join(EmpraData_schwierigeHürden, EmpraData_ZeitHürde
 
 EmpraData_Ranking <- EmpraData_Ranking %>% rename(`Emotionale Schwierigkeit` = Relational.x,
                                                   `Zeitliche Relevanz` = Relational.y) %>% mutate(
+                                                    across(where(is.numeric), ~ round(., 2)))
+
+EmpraData_MWRanking <- left_join(MW_schwierigeHürden, MW_ZeitHürden, join_by(Statistic))
+EmpraData_MWRanking <- EmpraData_MWRanking %>% rename(`Emotionale Schwierigkeit` = Value.x,
+                                                  `Zeitliche Relevanz` = Value.y) %>% mutate(
                                                     across(where(is.numeric), ~ round(., 2)))
 
 Reihenfolge <- c("Lange Wartezeiten für Therapieplätze",
@@ -275,11 +332,40 @@ RankingPlot <- ggplot(EmpraData_Ranking_long, aes(x = Hürden, y = Platzierung, 
         axis.title.y = element_text(size = 28, color = "grey30"),
         legend.title = element_text(size = 28, color = "grey30", face = "bold"),
         legend.text = element_text(size = 28, color = "grey30"))+
-  labs(title = "Ranking der verschiedenen Hürden", x = "", y = "Ranking (mögliche Spanne: 0-100)", fill = "Ranking", color = "Ranking")   
+  labs(title = "Gesamtes Ranking der verschiedenen Hürden (Häufigkeit x Relevanz)", x = "", y = "Ranking (mögliche Spanne: 0-100)", fill = "Ranking", color = "Ranking")   
 
 RankingPlot
 
 ggsave("RankingPlot.svg", RankingPlot, width = 35, height = 15)
+
+EmpraData_MWRanking$Statistic <- factor(EmpraData_MWRanking$Statistic, levels = Reihenfolge)
+
+EmpraData_MWRanking_long <- pivot_longer(EmpraData_MWRanking, c("Emotionale Schwierigkeit", "Zeitliche Relevanz"), names_to = "Ranking", values_to =  "Platzierung")
+
+RankingPlot2 <- ggplot(EmpraData_MWRanking_long, aes(x = Statistic, y = Platzierung, fill = as.factor(Ranking), color = as.factor(Ranking)))+
+  geom_bar(stat = "identity", position = position_dodge(width = 0.8), width = 0.85)+
+  coord_flip()+
+  geom_text(stat= "identity",
+            aes(label = Platzierung, group = Ranking), 
+            hjust = -0.25,
+            position = position_dodge(width = 0.75),
+            inherit.aes = TRUE,
+            size=6, color = "grey30")+
+  theme_minimal()+
+  scale_fill_manual(values = c("#98bdd4", "#a2d498")) +    # Apply custom fill colors
+  scale_color_manual(values = c("#98bdd4", "#a2d498")) +    # Apply custom border colors (if needed)
+  theme(plot.title = element_text(size = 30, hjust = 0.5, color = "grey20", face = "bold"),
+        axis.text.x = element_text(size = 24, color = "grey30"),
+        axis.title.x = element_text(size = 28, color = "grey30"),
+        axis.text.y = element_text(size = 28, color = "grey30"),
+        axis.title.y = element_text(size = 28, color = "grey30"),
+        legend.title = element_text(size = 28, color = "grey30", face = "bold"),
+        legend.text = element_text(size = 28, color = "grey30"))+
+  labs(title = "Individuelle Relevanz der verschiedenen Hürden", x = "", y = "Ranking (mögliche Spanne: 0-100)", fill = "Ranking", color = "Ranking")   
+
+RankingPlot2
+
+ggsave("RankingPlot2.svg", RankingPlot2, width = 35, height = 15)
 
 #Scatterplots für Lineare Zusammenhänge
 
