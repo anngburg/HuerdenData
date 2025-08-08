@@ -1,6 +1,7 @@
 library(tidyverse)
+library(xlsx)
 
-EmpraData <- read_csv("Rohdaten_EmpraR.csv")
+EmpraData <- read_csv("data_EmpraHuerden25_2025.csv")
 
 EmpraData_clean <- EmpraData %>% rename(
                                   SD_Alter = SD02_01,
@@ -17,6 +18,7 @@ EmpraData_clean <- EmpraData %>% rename(
                                   SD_Wohnsituation_anderes = SD08_06,
                                   
                                   Bearbeitungszeit = TIME_SUM,
+                                  Case = CASE,
                                   
                                   PHQ2_01 = DP01_01, #Depressivität 
                                   PHQ2_02 = DP01_02, 
@@ -226,7 +228,7 @@ EmpraData_clean <- EmpraData %>% rename(
                                   ) %>% select(-TIME_RSI, -MISSREL, -MISSING, -MAXPAGE, -LASTPAGE, -Q_VIEWER, -FINISHED, -STATUS, 
                                                -LASTDATA, -MAILSENT, -TIME001, -TIME002, -TIME003, -TIME004, -TIME005, -TIME006, 
                                                -TIME007, -TIME008, -TIME009, -TIME010, -TIME011, -TIME012, -TIME013, -TIME014, -TIME015, 
-                                               -TIME016, -TIME017, -TIME018, -CASE, -SERIAL, -REF, -QUESTNNR, -MODE, -STARTED,
+                                               -TIME016, -TIME017, -TIME018, -SERIAL, -REF, -QUESTNNR, -MODE, -STARTED,
                                                -IV01_01, -IV02_01, -IV03_01, -IV04_01) 
 
 EmpraData_recoded <- EmpraData_clean %>% select(order(colnames(.))) %>% 
@@ -257,7 +259,7 @@ EmpraData_recoded <- EmpraData_clean %>% select(order(colnames(.))) %>%
                                          across(CMNI_16:CMNI_18, ~ 7 - .), #Status umcodieren
                                          CMNI_26 = 7 - CMNI_26, #Ein Self Reliance Item umcodieren
          
-                                         ProzEinschränkung = ProzEinschränkung - 1, #von 1-11 auf 0-10 recodieren (quasi stellevrtretend für 0-100%)
+                                         ProzEinschränkung = (ProzEinschränkung - 1)*10, #von 1-11 auf 0-10 recodieren (quasi stellevrtretend für 0-100%)
          
                                          VergleichAndere = 9 - VergleichAndere, #recodieren sodass Hohe Ausprägung = Schlechter Zustand
                                          
@@ -265,82 +267,144 @@ EmpraData_recoded <- EmpraData_clean %>% select(order(colnames(.))) %>%
                                                                               psychHilfe %in% c(5, 6) ~ 2,), #2 = hat keinerlei Hilfe aufgesucht
                                          
                                          Beziehung_dich = case_when(SD_Beziehung %in% c(1, 4, 5, 6) ~ 1, #1 = keine Partnerschaft
-                                                                   SD_Beziehung %in% c(2, 3) ~ 2)) #2 = feste Partnerschaft
+                                                                   SD_Beziehung %in% c(2, 3) ~ 2), #2 = feste Partnerschaft
                                          
-#optionaler Schritt der noch Ergänzungen bedarf - kann übersprungen werden                                                                   
-#############################################################################                                         
+                                         Bearbeitungszeite = Bearbeitungszeit/60) 
+                                         
+#interim <- EmpraData_recoded %>% select(retr_Erkenntnislatenz_mK, retr_Öffnungslatenz_mK, retr_Problemlatenz_mK, retr_Wahrnehmungslatenz_mK, 
+#Problemlatenz_oK, Wahrnehmungslatenz_oK, Öffnungslatenz_oK, Gesamtlatenz_mK) %>%  filter(is.na(suppressWarnings(
+#as.numeric(Gesamtlatenz_mK)))) 
+
+#interim <- EmpraData_recoded %>% select(Case, retr_Erkenntnislatenz_mK) %>%  filter(is.na(suppressWarnings(as.numeric(retr_Erkenntnislatenz_mK)))) 
+
 EmpraData_recoded <- EmpraData_recoded %>% mutate(retr_Problemlatenz_mK = iconv(retr_Problemlatenz_mK, to = "ASCII//TRANSLIT", sub = ""),
                                                   retr_Wahrnehmungslatenz_mK = iconv(retr_Wahrnehmungslatenz_mK, to = "ASCII//TRANSLIT", sub = "")
-                                         
-                                         ) %>% mutate(Problemlatenz_oK = 
-                                               recode(Problemlatenz_oK, #hier können nicht numerische Angaben aus der Problemlatenz umcodiert werden (ggfs. ergänzen)
-                                                               "/" = NA_real_,
-                                                               "1,2" = 1,
-                                                               "Nie" = NA_real_,
-                                                               .default   = as.numeric(Problemlatenz_oK))
-                                                      
-                                         ) %>% mutate(Wahrnehmungslatenz_oK = 
-                                               recode(Wahrnehmungslatenz_oK, #hier können nicht numerische Angaben aus der Wahrnehmungslatenz umcodiert werden (ggfs. ergänzen)
-                                                               "3-4" = 3.5,
-                                                               "2-3" = 2.5,
-                                                               .default   = as.numeric(Wahrnehmungslatenz_oK))
-                                                      
-                                         ) %>% mutate(Öffnungslatenz_oK = 
-                                               recode(Öffnungslatenz_oK, #hier können nicht numerische Angaben aus der Öffnungslatenz umcodiert werden (ggfs. ergänzen)
-                                                               "/" = NA_real_,
-                                                               "1,4" = 1,
-                                                               .default   = as.numeric(Öffnungslatenz_oK))
-                                                      
-                                         ) %>% mutate(retr_Problemlatenz_mK = 
-                                               recode(retr_Problemlatenz_mK, #hier können nicht numerische Angaben aus der Problemlatenz umcodiert werden (ggfs. ergänzen)
-                                                               "30-40"    = 35,
-                                                               "0,5"      = 0.5,
-                                                               "zu viele" = NA_real_,
-                                                               "K.a."     = NA_real_,
-                                                               .default   = as.numeric(retr_Problemlatenz_mK))
-                                         
-                                         ) %>% mutate(retr_Wahrnemungslatenz_mK =
-                                               recode(retr_Wahrnehmungslatenz_mK, #hier können nicht numerische Angaben aus der Wahrnehmungslatenz umcodiert werden (ggfs. ergänzen)
-                                                               "hnlich frh" = NA_real_,
-                                                               "1,5" = 1.5,
-                                                               "1000+" = 1000,
-                                                               "200-300" = 250,
-                                                               "200+" = 200,
-                                                               "208 (4 Jahre)" = 208,
-                                                               "30-40" = 35,
-                                                               "Keine Ahnung" = NA_real_,
-                                                               "Nein" = NA_real_,
-                                                               .default = as.numeric(retr_Wahrnehmungslatenz_mK))
-                                                      
-                                         ) %>% mutate(Gesamtlatenz =
-                                               recode(Gesamtlatenz_mK, #hier können nicht numerische Angaben aus der Gesamtlatenz umcodiert werden (ggfs. ergänzen)
-                                                               "viele" = NA_real_,
-                                                               "5 Jahre" = 260,
-                                                               "40-50" = 45,
-                                                               "260 (5 Jahre)" = 260,
-                                                               "1000+" = 1000,
-                                                               "1,5" = 1.5,
-                                                               "seit meiner Schulzeit" = NA_real_,
-                                                               "Kompliziert, Kontaktaufnahme mit Psychologen war ein Jahr vorher wegen etwas anderem. Beginn der Symptome war acht Wochen vor dem Termin" = NA_real_,
-                                                               .default = as.numeric(Gesamtlatenz_mK))
-                                                      
-                                         ) %>% mutate(
-                                           Problemlatenz_mK = Gesamtlatenz - retr_Problemlatenz_mK,
-                                           Wahrnehmungslatenz_mK = Gesamtlatenz - retr_Wahrnemungslatenz_mK,
-                                           Öffnungslatenz_mK = Gesamtlatenz - retr_Öffnungslatenz_mK,
-                                           Erkenntnislatenz = Gesamtlatenz - retr_Erkenntnislatenz_mK
+                                                  
+            ) %>% mutate(Problemlatenz_oK = 
+               case_when(Case %in%  c(457, 487, 663, 774, 921, 946) ~ NA_real_,
+                         Case ==  571 ~ 1.5,
+                         Case ==  671 ~ 20,
+                         TRUE ~ as.numeric(Problemlatenz_oK)) 
+             
+            ) %>% mutate(Wahrnehmungslatenz_oK = 
+               case_when(Case %in% c(663, 774, 921) ~ NA_real_,
+                         Case == 521 ~ 3.5,
+                         Case == 671 ~ 20,
+                         Case %in% c(375, 926) ~ 2.5,
+                         TRUE ~ as.numeric(Wahrnehmungslatenz_oK))
+             
+            ) %>% mutate(Öffnungslatenz_oK = 
+               case_when(Case == 478 ~ NA_real_,
+                         Case == 571 ~ 1,
+                         Case == 671 ~ NA_real_,
+                         TRUE   ~ as.numeric(Öffnungslatenz_oK))
+             
+            ) %>% mutate(retr_Problemlatenz_mK = 
+               case_when(Case %in% c(212, 462, 683) ~ NA_real_,
+                         Case == 433 ~ 35,
+                         Case == 489 ~ 0.5,
+                         TRUE ~ as.numeric(retr_Problemlatenz_mK))
+             
+            ) %>% mutate(retr_Wahrnehmungslatenz_mK =
+               case_when(Case %in% c(212, 462, 502, 683) ~ NA_real_,
+                         Case == 489 ~ 1.5,
+                         Case == 619 ~ 1000,
+                         Case == 485 ~ 250,
+                         Case == 318 ~ 200,
+                         Case == 297 ~ 208,
+                         Case == 433 ~ 35,
+                         Case == 696 ~ 550,
+                         Case == 976 ~ 260,
+                         TRUE ~ as.numeric(retr_Wahrnehmungslatenz_mK))
+             
+                        #retr_Öffnungslatenz_mK - gibt keine non-numerischen
+             
+            ) %>% mutate(retr_Erkenntnislatenz_mK = 
+               case_when(Case %in% c(713, 725) ~ NA_real_,
+                         Case == 976 ~ 0.5,
+                         Case == 489 ~ 1.5,
+                         Case == 703 ~ 620,
+                         TRUE ~ as.numeric(retr_Erkenntnislatenz_mK))
+             
+            ) %>% mutate(Gesamtlatenz =
+               case_when(Case %in% c(253, 462, 502, 659) ~ NA_real_,
+                         Case == 359 ~ 260,
+                         Case == 683 ~ 26,
+                         Case == 433 ~ 45,
+                         Case == 297 ~ 260,
+                         Case == 619 ~ 1000,
+                         Case == 489 ~ 1.5,
+                         Case == 976 ~ 417,
+                         Case == 736 ~ 21,
+                         TRUE ~ as.numeric(Gesamtlatenz_mK))
+              
+            ) %>% mutate(SD_Bildung =
+                           case_when(Case %in% c() ~ 1, #kein Abschluss
+                                     Case %in% c() ~ 2, #Haputschulabschluss
+                                     Case %in% c(348, 663) ~ 3, #Mittlere Reife
+                                     Case %in% c(664, 1041) ~ 4, #Abitur/Fachhochschulreife
+                                     Case %in% c() ~ 5, #Bachelor/Vordiplom
+                                     Case %in% c(713, 479) ~ 6, #Master/Diplom/etc.
+                                     Case %in% c() ~ 7, #Promotion/Habilitation
+                                     TRUE ~ SD_Bildung)
+                          
+            ) %>% mutate(SD_Tätigkeit =
+                           case_when(Case %in% c() ~ 1, #keine - au
+                                     Case %in% c() ~ 2, #keine - as
+                                     Case %in% c(260, 628) ~ 3, #Ausbildung
+                                     Case %in% c(284, 409, 412) ~ 4, #Studium
+                                     Case %in% c(586, 667, 780, 834) ~ 5, #Angestelltentätigkeit
+                                     Case %in% c() ~ 6, #Selbststänidgkeit
+                                     Case %in% c() ~ 7, #Rente
+                                     Case %in% c(1041) ~ 8, #Hausmann
+                                     TRUE ~ SD_Tätigkeit)
+                         
+            ) %>% mutate(SD_Berufsfeld =
+                           case_when(Case %in% c(422, 684, 715, 360) ~ 1, #praktisch-technisch
+                                     Case %in% c(985, 350, 394, 1041, 976, 406) ~ 2, #wissenschaftlich-forschend
+                                     Case %in% c() ~ 3, #künstlerisch-sprachlich
+                                     Case %in% c(833, 558) ~ 4, #sozial-erziehend-pflegend
+                                     Case %in% c(594, 911, 821, 330, 502, 619, 359, 238) ~ 5, #wirtschaftlich
+                                     Case %in% c() ~ 6, #verwaltend
+                                     Case %in% c() ~ 7, #rechtlich
+                                     Case %in% c(427, 740, 754, 260, 524, 1037) ~ 8, #nicht zuordbar
+                                     TRUE ~ SD_Berufsfeld)
+                         
+            ) %>% mutate(SD_Beziehung =
+                           case_when(Case %in% c() ~ 1, #single
+                                     Case %in% c(327, 571, 492) ~ 2, #fester Partnerschaft
+                                     Case %in% c() ~ 3, #verheiratet
+                                     Case %in% c() ~ 4, #in Trennung geschieden
+                                     TRUE ~ SD_Beziehung)
+            
+            #interim <- EmpraData_recoded %>% select(Case, SD_Wohnsituation_anderes)             
+            ) %>% mutate(SD_Wohnsituation =
+                           case_when(Case %in% c() ~ 1, #mit Partner:in
+                                     Case %in% c(681) ~ 2, #in einer WG/mit Freunden
+                                     Case %in% c() ~ 3, #alleine, mit Kindern
+                                     Case %in% c(434) ~ 4, #bei/mit Familie
+                                     Case %in% c(725) ~ 5, #alleine
+                                     TRUE ~ SD_Wohnsituation)
+             
+            ) %>% mutate(Problemlatenz_mK = Gesamtlatenz - retr_Problemlatenz_mK,
+                         Wahrnehmungslatenz_mK = Gesamtlatenz - retr_Wahrnehmungslatenz_mK,
+                         Öffnungslatenz_mK = Gesamtlatenz - retr_Öffnungslatenz_mK,
+                         Erkenntnislatenz = Gesamtlatenz - retr_Erkenntnislatenz_mK
                                            
-                                         ) %>% mutate(
-                                           Problemlatenz = coalesce(Problemlatenz_mK, Problemlatenz_oK),
-                                           Wahrnehmungslatenz = coalesce(Wahrnehmungslatenz_mK, Wahrnehmungslatenz_oK),
-                                           Öffnungslatenz = coalesce(Öffnungslatenz_mK, Öffnungslatenz_oK)
+            ) %>% mutate(Problemlatenz = coalesce(Problemlatenz_mK, Problemlatenz_oK),
+                         Wahrnehmungslatenz = coalesce(Wahrnehmungslatenz_mK, Wahrnehmungslatenz_oK),
+                         Öffnungslatenz = coalesce(Öffnungslatenz_mK, Öffnungslatenz_oK)
                                            
-                                         ) %>% select(-Problemlatenz_mK, -Problemlatenz_oK, -Wahrnehmungslatenz_mK, -Wahrnehmungslatenz_oK, 
-                                                      -Öffnungslatenz_mK, -Öffnungslatenz_oK, -retr_Problemlatenz_mK, -retr_Wahrnemungslatenz_mK,
-                                                      -retr_Öffnungslatenz_mK, -retr_Erkenntnislatenz_mK, -Gesamtlatenz_mK)
+            ) %>% select(-Problemlatenz_mK, -Problemlatenz_oK, -Wahrnehmungslatenz_mK, -Wahrnehmungslatenz_oK, 
+                         -Öffnungslatenz_mK, -Öffnungslatenz_oK, -retr_Problemlatenz_mK, -retr_Wahrnehmungslatenz_mK,
+                         -retr_Öffnungslatenz_mK, -retr_Erkenntnislatenz_mK, -Gesamtlatenz_mK
+            
+            ) %>% mutate(Wahrnehmungslatenz = case_when(Case %in% c(293, 335, 388, 411, 428, 454, 489, 493, 511, 546, 563, 609, 653, 680, 682, 695, 703, 750, 834, 865, 926, 945, 1011) ~ NA_real_, TRUE ~ Wahrnehmungslatenz)
+            ) %>% mutate(Problemlatenz      = case_when(Case %in% c(293, 335, 388, 395, 428, 441, 489, 511, 546, 563, 609, 653, 680, 684, 682, 695, 703, 713, 750, 834, 865, 926, 945, 1011) ~ NA_real_, TRUE ~ Problemlatenz)
+            ) %>% mutate(Öffnungslatenz     = case_when(Case %in% c(293, 335, 388, 395, 428, 477, 489, 511, 546, 563, 620, 653, 680, 682, 695, 703, 739, 750, 834, 845, 865, 945, 1011) ~ NA_real_, TRUE ~ Öffnungslatenz)
+            ) %>% mutate(Erkenntnislatenz   = case_when(Case %in% c(293, 335, 388, 395, 428, 489, 546, 563, 653, 680, 682, 695, 703, 750, 834, 865, 945, 1011) ~ NA_real_, TRUE ~ Erkenntnislatenz)
+            ) %>% mutate(Gesamtlatenz       = case_when(Case %in% c(293, 335, 388, 428, 489, 546, 563, 653, 680, 682, 695, 703, 750, 834, 865, 945, 1011) ~ NA_real_, TRUE ~ Gesamtlatenz))
 
-#############################################################################
-#Hier geht es regulär weiter
 
 EmpraData_extended <- EmpraData_recoded %>% mutate(
                                             PHQ2_Sum = rowSums(select(., PHQ2_01:PHQ2_02), na.rm = TRUE),
@@ -355,6 +419,9 @@ EmpraData_extended <- EmpraData_recoded %>% mutate(
                                                                          psychHilfe, Diagnose, Hürden_Anzahl, Umfeld_Erkrankte:Umfeld_Vorurteile_Therapie, VergleichAndere,
                                                                          ProzEinschränkung))))
 
-EmpraData_reduced <- EmpraData_extended %>% filter(NAs < 11) #Wir haben 104 Variablen in die Berechnung der NAs einbezogen (Variablen, die durch alle bearbeitet wurden und bei denen NAs nicht systembedingt erklärbar sind). Personen mit mehr als 10% fehlenden Werten schließen wir zur Sicherungd er Datenqualität aus.
+
+EmpraData_reduced <- EmpraData_extended %>% filter(NAs < 11) #Wir haben 104 Variablen in die Berechnung der NAs einbezogen (Variablen, die durch alle bearbeitet wurden und bei d
 
 write_csv(EmpraData_reduced, "Empra25Data.csv")
+
+write.xlsx(EmpraData_reduced, "Empra25Data.xlsx")
