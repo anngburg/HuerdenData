@@ -38,6 +38,7 @@ HürdenPlotMC <- ggplot(EmpraData_MC_long, aes(x = Hürden))+
         axis.text.y = element_text(size = 30, color = "grey30"),
         axis.title.x = element_text(size = 30, color = "grey30"))+
   labs(title = "Multiple Choice Abfrage der erlebten Hürden", x = "", y = "Absolute Häufigkeit")
+
 HürdenPlotMC
 
 ggsave("HürdenPlotMC.svg", HürdenPlotMC, width = 30, height = 13)
