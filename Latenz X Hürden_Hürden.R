@@ -1,0 +1,101 @@
+library(tidyverse)
+library(xlsx)
+library(summarytools)
+
+EmpraData <- read_csv("Empra25Data.csv")
+qualHürden <- read_csv2("qual_HürdenxCase.csv")
+
+EmpraData <- EmpraData %>% mutate(Hürden_Anzahl = ifelse(Hürden_Anzahl > 0, Hürden_Anzahl, 0))
+
+EmpraData_LZ <- EmpraData %>% select(Case, Wahrnehmungslatenz, Problemlatenz, Öffnungslatenz, Erkenntnislatenz, Gesamtlatenz)
+
+long_qualHürden <- qualHürden %>% pivot_longer(everything(), names_to = "Hürden", values_to = "Case", values_drop_na = TRUE)
+
+long_qualHürden$Hürden <- as.factor(long_qualHürden$Hürden) 
+
+combined_qualLatenz <- left_join(long_qualHürden, EmpraData_LZ, join_by(Case))
+
+WZ_sub <- combined_qualLatenz %>% filter(Hürden == "Wartezeit/ Therapeut finden")
+    descr(WZ_sub$Wahrnehmungslatenz)
+    descr(WZ_sub$Problemlatenz)
+    descr(WZ_sub$Öffnungslatenz)
+    descr(WZ_sub$Erkenntnislatenz)
+    descr(WZ_sub$Gesamtlatenz)
+
+Eing_sub <- combined_qualLatenz %>% filter(Hürden == "Eingestehen/ Erkennen der Erkrankung/ dass man Hilfe benötigt")
+    descr(Eing_sub$Wahrnehmungslatenz)
+    descr(Eing_sub$Problemlatenz)
+    descr(Eing_sub$Öffnungslatenz)
+    descr(Eing_sub$Erkenntnislatenz)
+    descr(Eing_sub$Gesamtlatenz)
+
+Scham_sub <- combined_qualLatenz %>% filter(Hürden == "Scham/ Angst")
+    descr(Scham_sub$Wahrnehmungslatenz)
+    descr(Scham_sub$Problemlatenz)
+    descr(Scham_sub$Öffnungslatenz)
+    descr(Scham_sub$Erkenntnislatenz)
+    descr(Scham_sub$Gesamtlatenz)
+
+Stigma_sub <- combined_qualLatenz %>% filter(Hürden == "Stigmatisierung (von Gesellschaft, Familie)")
+    descr(Stigma_sub$Wahrnehmungslatenz)
+    descr(Stigma_sub$Problemlatenz)
+    descr(Stigma_sub$Öffnungslatenz)
+    descr(Stigma_sub$Erkenntnislatenz)
+    descr(Stigma_sub$Gesamtlatenz)
+
+Depr_sub <- combined_qualLatenz %>% filter(Hürden == "Depressive Symptome")
+    descr(Depr_sub$Wahrnehmungslatenz)
+    descr(Depr_sub$Problemlatenz)
+    descr(Depr_sub$Öffnungslatenz)
+    descr(Depr_sub$Erkenntnislatenz)
+    descr(Depr_sub$Gesamtlatenz)
+
+Ärzte_sub <- combined_qualLatenz %>% filter(Hürden == "Unzureichende Unterstützung durch Haus-/ Fachärzt:innen")
+    descr(Ärzte_sub$Wahrnehmungslatenz)
+    descr(Ärzte_sub$Problemlatenz)
+    descr(Ärzte_sub$Öffnungslatenz)
+    descr(Ärzte_sub$Erkenntnislatenz)
+    descr(Ärzte_sub$Gesamtlatenz)
+
+Wissen_sub <- combined_qualLatenz %>% filter(Hürden == "Fehlendes Wissen & Informationen")
+    descr(Wissen_sub$Wahrnehmungslatenz)
+    descr(Wissen_sub$Problemlatenz)
+    descr(Wissen_sub$Öffnungslatenz)
+    descr(Wissen_sub$Erkenntnislatenz)
+    descr(Wissen_sub$Gesamtlatenz)
+
+Beruf_sub <- combined_qualLatenz %>% filter(Hürden == "Sorgen um die berufliche Zukunft")
+    descr(Beruf_sub$Wahrnehmungslatenz)
+    descr(Beruf_sub$Problemlatenz)
+    descr(Beruf_sub$Öffnungslatenz)
+    descr(Beruf_sub$Erkenntnislatenz)
+    descr(Beruf_sub$Gesamtlatenz)
+
+wegn_sub <- combined_qualLatenz %>% filter(Hürden == "Sorge jemandem den Therapieplatz 'wegzunehmen'")
+    descr(wegn_sub$Wahrnehmungslatenz)
+    descr(wegn_sub$Problemlatenz)
+    descr(wegn_sub$Öffnungslatenz)
+    descr(wegn_sub$Erkenntnislatenz)
+    descr(wegn_sub$Gesamtlatenz)
+
+Vertr_sub <- combined_qualLatenz %>% filter(Hürden == "Kein Vertrauen in die Art der Hilfe")
+    descr(Vertr_sub$Wahrnehmungslatenz)
+    descr(Vertr_sub$Problemlatenz)
+    descr(Vertr_sub$Öffnungslatenz)
+    descr(Vertr_sub$Erkenntnislatenz)
+    descr(Vertr_sub$Gesamtlatenz)
+
+keine_sub <- combined_qualLatenz %>% filter(Hürden == "Keine Hürden")
+    descr(keine_sub$Wahrnehmungslatenz)
+    descr(keine_sub$Problemlatenz)
+    descr(keine_sub$Öffnungslatenz)
+    descr(keine_sub$Erkenntnislatenz)
+    descr(keine_sub$Gesamtlatenz)
+
+sonst_sub <- combined_qualLatenz %>% filter(Hürden == "Sonstiges")
+    descr(sonst_sub$Wahrnehmungslatenz)
+    descr(sonst_sub$Problemlatenz)
+    descr(sonst_sub$Öffnungslatenz)
+    descr(sonst_sub$Erkenntnislatenz)
+    descr(sonst_sub$Gesamtlatenz)
+    
