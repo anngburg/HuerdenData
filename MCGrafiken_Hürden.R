@@ -1,10 +1,16 @@
 library(tidyverse)
+<<<<<<< HEAD
+=======
 install.packages("svglite")
+>>>>>>> afb29043c76004e66fea365d16eaea2c6d5409c3
 
 EmpraData <- read_csv("Empra25Data.csv")
 
 EmpraData_MC <- EmpraData %>% select(Case,
+<<<<<<< HEAD
+=======
                                      Hürden_Anzahl,
+>>>>>>> afb29043c76004e66fea365d16eaea2c6d5409c3
                                      Hürden_alleineSchaffen, 
                                      Hürden_keineZeit,
                                      Hürden_Antriebslos,
@@ -25,6 +31,15 @@ EmpraData_MC <- EmpraData %>% select(Case,
                                      Hürden_keinVerständnis,
                                      Hürden_Scham,
                                      Hürden_TradGeschlechterrolle) %>%
+<<<<<<< HEAD
+  mutate(across(where(is.numeric), ~ . - 1)) 
+
+EmpraData_MC[EmpraData_MC == 0] <- NA
+EmpraData_MC_long <- pivot_longer(EmpraData_MC, starts_with("Hürden"), names_to = "Hürden", values_to = "Anzahl", values_drop_na = TRUE)
+
+HürdenPlotMC <- ggplot(EmpraData_MC_long, aes(x = Hürden))+
+  geom_bar(color = "#a1d3ed", fill = "#a1d3ed")+
+=======
                               mutate(
                                      Hürden_Anzahl = ifelse(Hürden_Anzahl > 0, NA_real_, 2),
                                      across(where(is.numeric) & !any_of("Case"), ~ . - 1)
@@ -87,6 +102,7 @@ EmpraData_MC_long_added <- left_join(EmpraData_MC_long, Kontakt, join_by(Case))
 
 HürdenPlotMC_abs <- ggplot(EmpraData_MC_long, aes(x = Hürden))+
   geom_bar(width = 0.8, color = "#a1d3ed", fill = "#a1d3ed")+
+>>>>>>> afb29043c76004e66fea365d16eaea2c6d5409c3
   geom_text(stat='count', aes(label=..count..), hjust = -0.5, size=8.5, color = "grey30")+
   coord_flip()+
   theme_minimal()+
@@ -96,6 +112,11 @@ HürdenPlotMC_abs <- ggplot(EmpraData_MC_long, aes(x = Hürden))+
         axis.title.x = element_text(size = 30, color = "grey30"))+
   labs(title = "Multiple Choice Abfrage der erlebten Hürden", x = "", y = "Absolute Häufigkeit")
 
+<<<<<<< HEAD
+HürdenPlotMC
+
+ggsave("HürdenPlotMC.svg", HürdenPlotMC, width = 30, height = 13)
+=======
 ggsave("HürdenPlotMC_abs.svg", HürdenPlotMC_abs, width = 30, height = 18)
 
 HürdenPlotMC_rel <- ggplot(EmpraData_MC_long, aes(x = Hürden))+
@@ -132,3 +153,4 @@ HürdenPlotMC_Kontakt <- ggplot(EmpraData_MC_long_added, aes(x = Hürden, fill =
   labs(title = "Multiple Choice Abfrage der erlebten Hürden", x = "", y = "Absolute Häufigkeit", fill = "Gruppenzugehörigkeit")
 
 ggsave("HürdenPlotMC_Kontakt.svg", HürdenPlotMC_Kontakt, width = 35, height = 18)
+>>>>>>> afb29043c76004e66fea365d16eaea2c6d5409c3
