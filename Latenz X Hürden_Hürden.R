@@ -3,11 +3,13 @@ library(xlsx)
 library(summarytools)
 
 EmpraData <- read_csv("Empra25Data.csv")
-qualHürden <- read_csv2("qual_HürdenxCase.csv")
 
 EmpraData <- EmpraData %>% mutate(Hürden_Anzahl = ifelse(Hürden_Anzahl > 0, Hürden_Anzahl, 0))
 
 EmpraData_LZ <- EmpraData %>% select(Case, Wahrnehmungslatenz, Problemlatenz, Öffnungslatenz, Erkenntnislatenz, Gesamtlatenz)
+
+######## Qualitative Hürden ########
+qualHürden <- read_csv2("qual_HürdenxCase.csv")
 
 long_qualHürden <- qualHürden %>% pivot_longer(everything(), names_to = "Hürden", values_to = "Case", values_drop_na = TRUE)
 
@@ -98,4 +100,57 @@ sonst_sub <- combined_qualLatenz %>% filter(Hürden == "Sonstiges")
     descr(sonst_sub$Öffnungslatenz)
     descr(sonst_sub$Erkenntnislatenz)
     descr(sonst_sub$Gesamtlatenz)
+
+####### Quantitative Hürden ########
+
+EmpraData_LZMC <- EmpraData %>% select(Case, Hürden_Anzahl, Wahrnehmungslatenz, Problemlatenz, Öffnungslatenz, Erkenntnislatenz, Gesamtlatenz)
     
+long_EmpraData_LZMC <- EmpraData_LZMC %>% pivot_longer(cols = c("Wahrnehmungslatenz", "Problemlatenz", "Öffnungslatenz", 
+                                                                "Erkenntnislatenz", "Gesamtlatenz"
+                                                      ), names_to = "Latenz_Name", values_to = "Latenz_Wert") 
+    
+    
+LZfacetPlot <- ggplot(long_EmpraData_LZMC, aes(x=as.factor(Kontakt), y=Value, color = as.factor(Kontakt), fill = as.factor(Kontakt)))+
+      geom_point(alpha = 0.2, size = 2)+
+      facet_wrap(~ Variable, ncol=4, scales="free_y") + # Create a grid with three columns
+      labs(title="Vergleich der erhobenen Konstrukte zwischen den beiden Gruppen",
+           x="",
+           y="Skalenwert", 
+           color = "Gruppenzugehörigkeit",
+           fill = "Gruppenzugehörigkeit")+
+      scale_color_discrete(labels=c("1" = "Kontakt aufgenommen\nzu Hilfsangeboten", "2" = "keine Unterstützung\naufgesucht")) + 
+      scale_fill_discrete(labels=c("1" = "Kontakt aufgenommen\nzu Hilfsangeboten", "2" = "keine Unterstützung\naufgesucht")) +
+      theme_light()+
+      theme(axis.text.x=element_blank(),
+            panel.spacing=unit(1, "lines"),
+            plot.title = element_text(size = 34, hjust = 0.5, color = "grey20", face = "bold"),
+            axis.text.y = element_text(size = 24, color = "grey40"),
+            axis.title.y = element_text(size = 30, color = "grey40"),
+            legend.title =element_text(size = 28, color = "grey40", face = "bold"),
+            legend.text = element_text(size = 28, color = "grey40"),
+            legend.position = "inside",
+            legend.position.inside = c(.8,.15),
+            legend.key.spacing.y = unit(10, "pt"),
+            strip.text = element_text(size = 24))
+    
+
+
+MCxLatenz <- EmpraData %>%
+  gather(key = "Hürde", value = "Ausgewählt", c(Hürden_alleineSchaffen:Hürden_Antriebslos, Hürden_DruckBeruf:Hürden_negErwartungen, Hürden_Scham:Hürden_Wartezeiten)) %>% 
+  filter(Ausgewählt == 2) %>% 
+  group_by(Hürde) %>% 
+  summarise(WL = str_c(round(mean(Wahrnehmungslatenz, na.rm = TRUE), 2), " (", median(Wahrnehmungslatenz, na.rm = TRUE), "; ", sum(!is.na(Wahrnehmungslatenz)), ")"), 
+            PL = str_c(round(mean(Problemlatenz, na.rm = TRUE), 2)     , " (", median(Problemlatenz, na.rm = TRUE)     , "; ", sum(!is.na(Problemlatenz)), ")"), 
+            ÖL = str_c(round(mean(Öffnungslatenz, na.rm = TRUE), 2)    , " (", median(Öffnungslatenz, na.rm = TRUE)    , "; ", sum(!is.na(Öffnungslatenz)), ")"), 
+            EL = str_c(round(mean(Erkenntnislatenz, na.rm = TRUE), 2)  , " (", median(Erkenntnislatenz, na.rm = TRUE)  , "; ", sum(!is.na(Erkenntnislatenz)), ")"), 
+            GL = str_c(round(mean(Gesamtlatenz, na.rm = TRUE), 2)      , " (", median(Gesamtlatenz, na.rm = TRUE)      , "; ", sum(!is.na(Gesamtlatenz)), ")")
+            ) 
+
+write.xlsx(MCxLatenz, "MC x Latenz_Tabelle.xlsx")
+
+keine_MC <- EmpraData %>% filter(Hürden_Anzahl < 1)
+descr(keine_MC$Wahrnehmungslatenz)
+descr(keine_MC$Problemlatenz)
+descr(keine_MC$Öffnungslatenz)
+descr(keine_MC$Erkenntnislatenz)
+descr(keine_MC$Gesamtlatenz)
