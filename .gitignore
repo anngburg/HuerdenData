@@ -8,3 +8,5 @@ Datenaufbereitung_EmpraR.R
 Datenaufbereitung_copy.R
 DeskriptiveDaten.R
 Auswertung_EmpraR.R
+*.xlsx
+*.csv
