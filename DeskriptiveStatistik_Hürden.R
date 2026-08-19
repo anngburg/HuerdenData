@@ -442,7 +442,14 @@ descr(EmpraData$ProzEinschränkung)
 descr(EmpraData$VergleichAndere)
 
 KonstrukteTabelle <- EmpraData %>% select(PHQ2_Sum, MHSAS_MW, DepSter_Lit_MW, DepSter_Mis_MW, SCS_MW, HLS_Sum, CMNI_MW, ProzEinschränkung, VergleichAndere)
-KonstrukteLatenz <- EmpraData %>% select(PHQ2_Sum, MHSAS_MW, DepSter_Lit_MW, DepSter_Mis_MW, SCS_MW, HLS_Sum, CMNI_MW, ProzEinschränkung, VergleichAndere, Wahrnehmungslatenz, Problemlatenz, Öffnungslatenz, Erkenntnislatenz, Gesamtlatenz, Hürden_Anzahl)
+KonstrukteLatenz <- EmpraData %>% select(PHQ2_Sum, MHSAS_MW, DepSter_Lit_MW, DepSter_Mis_MW, SCS_MW, HLS_Sum, CMNI_MW, ProzEinschränkung, VergleichAndere, Wahrnehmungslatenz, Problemlatenz, Öffnungslatenz, Erkenntnislatenz, Gesamtlatenz, Hürden_Anzahl) %>% filter(Gesamtlatenz < 700)
+
+n_matrix <- crossprod(!is.na(KonstrukteLatenz))
+
+# Freiheitsgrade
+df_matrix <- n_matrix - 2
+
+df_matrix
 
 apa.cor.table(KonstrukteTabelle, filename="corrTabelle_Konstrukte.doc", show.conf.interval=F)
 apa.cor.table(KonstrukteLatenz, filename="corrTabelle_KonstrukteLatenz.doc", show.conf.interval=F)
