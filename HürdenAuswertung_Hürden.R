@@ -342,22 +342,23 @@ RankingPlot <- ggplot(EmpraData_Ranking_long, aes(x = Hürden, y = Platzierung, 
     hjust = -0.25,
     position = position_dodge(width = 0.75),
     inherit.aes = TRUE,
-    size=6, color = "grey30")+
+    size=9, color = "grey30")+
   theme_minimal()+
+  scale_y_continuous(limits = c(0, 42))+
   scale_fill_manual(values = c("#98bdd4", "#a2d498")) +    # Apply custom fill colors
   scale_color_manual(values = c("#98bdd4", "#a2d498")) +    # Apply custom border colors (if needed)
   theme(plot.title = element_text(size = 30, hjust = 0.5, color = "grey20", face = "bold"),
-        axis.text.x = element_text(size = 24, color = "grey30"),
-        axis.title.x = element_text(size = 28, color = "grey30"),
-        axis.text.y = element_text(size = 28, color = "grey30"),
-        axis.title.y = element_text(size = 28, color = "grey30"),
-        legend.title = element_text(size = 28, color = "grey30", face = "bold"),
-        legend.text = element_text(size = 28, color = "grey30"))+
-  labs(title = "Gesamtes Ranking der verschiedenen Hürden (Häufigkeit x Relevanz)", x = "", y = "Ranking (mögliche Spanne: 0-100)", fill = "Ranking", color = "Ranking")   
+        axis.text.x = element_text(size = 32, color = "grey30"),
+        axis.title.x = element_text(size = 34, color = "grey30", margin=margin(t=20)),
+        axis.text.y = element_text(size = 34, color = "grey30"),
+        axis.title.y = element_text(size = 34, color = "grey30"),
+        legend.title = element_text(size = 34, color = "grey30", face = "bold"),
+        legend.text = element_text(size = 34, color = "grey30"))+
+  labs(title = "", x = "", y = "Ranking (mögliche Spanne: 0-100)", fill = "Ranking", color = "Ranking")   
 
 RankingPlot
 
-ggsave("RankingPlot.svg", RankingPlot, width = 35, height = 15)
+ggsave("RankingPlot.svg", RankingPlot, width = 35, height = 22)
 
 EmpraData_MWRanking$Statistic <- factor(EmpraData_MWRanking$Statistic, levels = Reihenfolge)
 
@@ -371,22 +372,23 @@ RankingPlot2 <- ggplot(EmpraData_MWRanking_long, aes(x = Statistic, y = Platzier
             hjust = -0.25,
             position = position_dodge(width = 0.75),
             inherit.aes = TRUE,
-            size=6, color = "grey30")+
+            size=9, color = "grey30")+
   theme_minimal()+
+  scale_y_continuous(limits = c(0, 85))+
   scale_fill_manual(values = c("#98bdd4", "#a2d498")) +    # Apply custom fill colors
   scale_color_manual(values = c("#98bdd4", "#a2d498")) +    # Apply custom border colors (if needed)
   theme(plot.title = element_text(size = 30, hjust = 0.5, color = "grey20", face = "bold"),
-        axis.text.x = element_text(size = 24, color = "grey30"),
-        axis.title.x = element_text(size = 28, color = "grey30"),
-        axis.text.y = element_text(size = 28, color = "grey30"),
-        axis.title.y = element_text(size = 28, color = "grey30"),
-        legend.title = element_text(size = 28, color = "grey30", face = "bold"),
-        legend.text = element_text(size = 28, color = "grey30"))+
-  labs(title = "Individuelle Relevanz der verschiedenen Hürden", x = "", y = "Ranking (mögliche Spanne: 0-100)", fill = "Ranking", color = "Ranking")   
+        axis.text.x = element_text(size = 32, color = "grey30"),
+        axis.title.x = element_text(size = 34, color = "grey30", margin=margin(t=20)),
+        axis.text.y = element_text(size = 34, color = "grey30"),
+        axis.title.y = element_text(size = 34, color = "grey30"),
+        legend.title = element_text(size = 34, color = "grey30", face = "bold"),
+        legend.text = element_text(size = 34, color = "grey30"))+
+  labs(title = "", x = "", y = "Ranking (mögliche Spanne: 0-100)", fill = "Ranking", color = "Ranking")   
 
 RankingPlot2
 
-ggsave("RankingPlot2.svg", RankingPlot2, width = 35, height = 15)
+ggsave("RankingPlot2.svg", RankingPlot2, width = 35, height = 22)
 
 ####### Scatterplots für MC-Hürden (Ranking x Häufigkeit) #######
 
